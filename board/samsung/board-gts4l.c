@@ -88,6 +88,19 @@ static const struct device gts4l_devices[] = {
     { "simplefb", &gts4l_fb, "fb" },
 };
 
+/*
+ * RAM uniLoader touches, all plain RAM in Samsung's map: S-Boot's load
+ * area and DTB (0x800e8000, 0x84800000; ss_plog starts at 0x84b00000),
+ * the kernel/initrd area after rkp, and the top bank (relocation target).
+ */
+static const struct mmu_region gts4l_mmu[] = {
+    { 0x00000000, 0x80000000, MMU_DEVICE },
+    { 0x80000000, 0x04a00000, MMU_NORMAL },
+    { 0x9d400000, 0x02400000, MMU_NORMAL_NC },	/* splash_region */
+    { 0xa0800000, 0x1f600000, MMU_NORMAL },	/* to 0xbfe00000 */
+    { 0x100000000, 0x7e400000, MMU_NORMAL },	/* to 0x17e400000 */
+};
+
 struct board_data board_ops = {
     .name = "samsung-gts4l",
     .ops = {
@@ -95,4 +108,6 @@ struct board_data board_ops = {
     .devices = gts4l_devices,
     .num_devices = ARRAY_SIZE(gts4l_devices),
     .quirks = 0,
+    .mmu_regions = gts4l_mmu,
+    .num_mmu_regions = ARRAY_SIZE(gts4l_mmu),
 };

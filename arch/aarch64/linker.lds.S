@@ -24,6 +24,7 @@ INPUT(RAMDISK_PATH)
 SECTIONS
 {
 	. = TEXT_BASE;
+	_image_start = .;
 
 	.text : {
 #ifdef CONFIG_POSITION_INDEPENDENT

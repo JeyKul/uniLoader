@@ -26,5 +26,6 @@ extern void soc_init(void);
 
 /* x0 as handed over by the previous bootloader (unchecked) */
 extern void *bootloader_dt;
+extern unsigned long uniloader_ts[7];
 
 #endif // MAIN_H_

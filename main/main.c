@@ -26,15 +26,30 @@ static void print_splash(void)
 }
 
 void *bootloader_dt;
+unsigned long uniloader_ts[7];
+
+static unsigned long cntpct(void)
+{
+	unsigned long v;
+
+	asm volatile("isb; mrs %0, cntvct_el0" : "=r"(v));
+	return v;
+}
 
 void main(void* dt, void* kernel, void* ramdisk, void* bl_dt)
 {
 	bootloader_dt = bl_dt;
+	uniloader_ts[3] = cntpct();
+#ifdef __aarch64__
+	arch_mmu_enable(board_ops.mmu_regions, board_ops.num_mmu_regions);
+#endif
+	uniloader_ts[6] = cntpct();
 
 	early_console_init();
 	INITCALL(board_ops.ops.early_init);
 
 	driver_probe_all(board_ops.devices, board_ops.num_devices);
+	uniloader_ts[4] = cntpct();
 
 	print_splash();
 

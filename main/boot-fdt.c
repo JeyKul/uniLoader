@@ -99,4 +99,12 @@ void patch_dtb(void** dt)
 				(unsigned long)bootloader_dt);
 
 	copy_kaslr_seed(fdt_buf);
+
+	ret = fdt_path_offset(fdt_buf, "/chosen");
+	asm volatile("isb; mrs %0, cntvct_el0" : "=r"(uniloader_ts[5]));
+	if (ret >= 0) {
+		fdt_setprop_u64(fdt_buf, ret, "uniloader,ts", uniloader_ts[0]);
+		for (int i = 1; i < 7; i++)
+			fdt_appendprop_u64(fdt_buf, ret, "uniloader,ts", uniloader_ts[i]);
+	}
 }
