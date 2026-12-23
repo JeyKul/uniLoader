@@ -25,8 +25,12 @@ static void print_splash(void)
 	printk(KERN_INFO, "welcome to uniLoader %s on %s\n", VER_TAG, board_ops.name);
 }
 
-void main(void* dt, void* kernel, void* ramdisk)
+void *bootloader_dt;
+
+void main(void* dt, void* kernel, void* ramdisk, void* bl_dt)
 {
+	bootloader_dt = bl_dt;
+
 	early_console_init();
 	INITCALL(board_ops.ops.early_init);
 

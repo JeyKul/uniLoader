@@ -25,6 +25,12 @@ int ramdisk_handler_patch_dtb(const void *fdt, void *buf, int bufsize)
 		return dtb_chosen_offset;
 	}
 
+	/* An empty ramdisk blob means no initrd (e.g. built-in initramfs) */
+	if (!(unsigned long)&ramdisk_size) {
+		printk(KERN_INFO, "no ramdisk, skipping initrd properties\n");
+		return 0;
+	}
+
 	printk(KERN_INFO, "adding linux,initrd-start...\n");
 #ifdef __aarch64__
 	ret = fdt_setprop_u64(buf, dtb_chosen_offset, "linux,initrd-start", (uint64_t)CONFIG_RAMDISK_ENTRY);
