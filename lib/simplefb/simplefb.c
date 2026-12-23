@@ -198,6 +198,34 @@ static const struct console simplefb_console = {
 	.write = simplefb_console_write,
 };
 
+#ifdef CONFIG_SIMPLE_FB_LOGO
+extern const unsigned char simplefb_logo[], simplefb_logo_end[];
+
+static int simplefb_draw_logo(void)
+{
+	const unsigned int *hdr = (const unsigned int *)simplefb_logo;
+	unsigned long len = simplefb_logo_end - simplefb_logo;
+	int w, h, x0, y0;
+
+	if (len < 8 || fb_info->format != FB_FORMAT_ARGB8888 ||
+	    fb_info->stride != 4)
+		return -1;
+	w = hdr[0];
+	h = hdr[1];
+	if (w <= 0 || h <= 0 || w > fb_info->width || h > fb_info->height ||
+	    len < 8 + (unsigned long)w * h * 4)
+		return -1;
+
+	x0 = (fb_info->width - w) / 2;
+	y0 = (fb_info->height - h) / 2;
+	for (int y = 0; y < h; y++)
+		memcpy((char *)fb_info->address +
+		       ((unsigned long)(y0 + y) * fb_info->width + x0) * 4,
+		       simplefb_logo + 8 + (unsigned long)y * w * 4, w * 4);
+	return 0;
+}
+#endif
+
 static int simplefb_probe(void *data)
 {
 	fb_info = data;
@@ -206,6 +234,12 @@ static int simplefb_probe(void *data)
 		 fb_info->stride);
 
 	fb_info->scale_f = get_font_scale_factor();
+
+#ifdef CONFIG_SIMPLE_FB_LOGO
+	/* The logo replaces the text console; fall back to text if it's bad */
+	if (!simplefb_draw_logo())
+		return 0;
+#endif
 
 	console_register(&simplefb_console);
 	printk(KERN_INFO, "simplefb: ready (%dx%d)\n",

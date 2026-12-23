@@ -5,6 +5,22 @@ menu "Libraries"
 		help
 		  Say Y if you want to have Framebuffer output.
 
+	config SIMPLE_FB_LOGO
+		bool "Show a logo instead of the text console"
+		depends on SIMPLE_FB
+		default n
+		help
+		  Draw an embedded image, centered, until the kernel takes over.
+		  The text console is not shown. Only ARGB8888 framebuffers.
+
+	config SIMPLE_FB_LOGO_PATH
+		string "Path to the logo"
+		depends on SIMPLE_FB_LOGO
+		default "blob/logo"
+		help
+		  Little-endian u32 width, u32 height, then width * height
+		  B, G, R, A pixels, row by row.
+
 	config EARLYCON
 		bool "Support for UART early console"
 		default n
