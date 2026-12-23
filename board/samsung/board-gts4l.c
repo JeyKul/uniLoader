@@ -78,7 +78,7 @@ void uart_puts(const char *s)
 static struct video_info gts4l_fb = {
     .format = FB_FORMAT_ARGB8888,
     .width = 2560,
-    .height = 3200,
+    .height = 1600,
     .stride = 4,
     .scale = 1,
     .address = (void *)0x9d400000,
